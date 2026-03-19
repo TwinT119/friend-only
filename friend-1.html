@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Friend Only - Social Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+            background: #f0f2f5;
+            color: #000;
+        }
+        
+        .navbar {
+            background: white;
+            border-bottom: 1px solid #ccc;
+            padding: 10px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .navbar-brand {
+            font-size: 28px;
+            font-weight: 800;
+            color: #667eea;
+        }
+        
+        .navbar-center {
+            display: flex;
+            gap: 20px;
+            flex: 1;
+            justify-content: center;
+        }
+        
+        .nav-icon {
+            cursor: pointer;
+            padding: 8px 16px;
+            border-radius: 50%;
+            transition: background 0.3s;
+            font-size: 20px;
+        }
+        
+        .nav-icon:hover {
+            background: #f0f2f5;
+        }
+        
+        .nav-icon.active {
+            color: #667eea;
+        }
+        
+        .main-container {
+            display: grid;
+            grid-template-columns: 300px 1fr 340px;
+            gap: 16px;
+            padding: 16px;
+            max-width: 1500px;
+            margin: 0 auto;
+        }
+        
+        .sidebar {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            height: fit-content;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar h3 {
+            font-size: 16px;
+            margin-bottom: 12px;
+            color: #65676b;
+        }
+        
+        .sidebar-item {
+            padding: 10px 12px;
+            margin-bottom: 4px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .sidebar-item:hover {
+            background: #f2f2f2;
+        }
+        
+        .sidebar-item.active {
+            background: #e7f3ff;
+            color: #667eea;
+            font-weight: 600;
+        }
+        
+        .feed {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .post-card {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+        
+        .form-group {
+            margin-bottom: 16px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #050505;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+        
+        textarea {
+            resize: none;
+            min-height: 80px;
+        }
+        
+        button {
+            padding: 10px 16px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        button:hover {
+            background: #764ba2;
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 12px;
+        }
+        
+        .button-group button {
+            flex: 1;
+        }
+        
+        .right-sidebar {
+            background: white;
+            border-radius: 8px;
+            padding: 16px;
+            height: fit-content;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            overflow-y: auto;
+            max-height: 600px;
+        }
+        
+        .right-sidebar h3 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            color: #050505;
+        }
+        
+        .gc-item {
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f0f2f5;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .gc-item:hover {
+            background: #e4e6eb;
+        }
+        
+        .gc-avatar {
+            width: 36px;
+            height: 36px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            flex-shrink: 0;
+        }
+        
+        .gc-info {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .gc-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        
+        .gc-members {
+            font-size: 12px;
+            color: #65676b;
+        }
+        
+        .join-gc-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .join-gc-btn:hover {
+            background: #764ba2;
+        }
+        
+        .member-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: #f0f2f5;
+            border-radius: 8px;
+        }
+        
+        .member-details {
+            flex: 1;
+            min-width: 0;
+        }
+        
+        .member-name {
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 2px;
+        }
+        
+        .member-email {
+            font-size: 12px;
+            color: #65676b;
+            word-break: break-all;
+        }
+        
+        .add-friend-btn {
+            background: #31a24c;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .add-friend-btn:hover {
+            background: #2a8e3f;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 16px;
+            border-bottom: 1px solid #ccc;
+        }
+        
+        .tab-btn {
+            padding: 12px 16px;
+            background: none;
+            border: none;
+            border-bottom: 3px solid transparent;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 500;
+            color: #65676b;
+            transition: all 0.2s;
+        }
+        
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        
+        .tab-content {
+            display: none;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+
+        /* Chat Styles */
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            background: #667eea;
+            color: white;
+            padding: 16px;
+            font-weight: 600;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .message {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .message.own {
+            justify-content: flex-end;
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 12px;
+            border-radius: 12px;
+            background: #ddd;
+            font-size: 14px;
+            word-wrap: break-word;
+        }
+
+        .message.own .message-bubble {
+            background: #667eea;
+            color: white;
+        }
+
+        .message-image {
+            max-width: 200px;
+            border-radius: 8px;
+            margin-top: 8px;
+        }
+
+        .message-time {
+            font-size: 12px;
+            color: #999;
+            margin-top: 4px;
+        }
+
+        .chat-input-area {
+            border-top: 1px solid #ddd;
+            padding: 12px;
+            background: white;
+        }
+
+        .chat-input-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-input-group input[type="text"] {
+            flex: 1;
+        }
+
+        .chat-input-group input[type="file"] {
+            display: none;
+        }
+
+        .image-upload-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .image-upload-btn:hover {
+            background: #764ba2;
+        }
+
+        .send-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .send-btn:hover {
+            background: #764ba2;
+        }
+
+        .preview-image {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 4px;
+            margin-top: 8px;
+        }
+        
+        @media (max-width: 1200px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+            .sidebar, .right-sidebar {
+                display: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <div class="navbar-brand">f</div>
+        <div class="navbar-center">
+            <div class="nav-icon active" onclick="switchView('feed')">🏠</div>
+            <div class="nav-icon" onclick="switchView('friends')">👥</div>
+            <div class="nav-icon" onclick="switchView('chat')">💬</div>
+        </div>
+        <div style="width: 80px;"></div>
+    </div>
+
+    <!-- Main Container -->
+    <div class="main-container">
+        <!-- Left Sidebar -->
+        <div class="sidebar">
+            <h3>MENU</h3>
+            <div class="sidebar-item active" onclick="switchView('feed')">🏠 Home</div>
+            <div class="sidebar-item" onclick="switchView('friends')">👥 Friends</div>
+            <div class="sidebar-item" onclick="switchView('chat')">💬 Chat</div>
+        </div>
+
+        <!-- Feed Area -->
+        <div class="feed">
+            <!-- Home Feed -->
+            <div id="feed" class="tab-content active">
+                <!-- Join Section -->
+                <div class="post-card">
+                    <div class="tabs">
+                        <button class="tab-btn active" onclick="switchJoinTab('friend')">👥 Join</button>
+                        <button class="tab-btn" onclick="switchJoinTab('gc')">💬 GC</button>
+                        <button class="tab-btn" onclick="switchJoinTab('private')">💌 Private</button>
+                    </div>
+
+                    <!-- Join Friend Tab -->
+                    <div id="joinFriendTab" class="tab-content active">
+                        <form id="joinForm" onsubmit="submitJoin(event)">
+                            <div class="form-group">
+                                <label for="fname">Full Name</label>
+                                <input type="text" id="fname" required placeholder="Enter your name">
+                            </div>
+                            <div class="form-group">
+                                <label for="femail">Gmail Address</label>
+                                <input type="email" id="femail" required placeholder="your.email@gmail.com">
+                            </div>
+                            <button type="submit">Join Friend Only</button>
+                        </form>
+                    </div>
+
+                    <!-- Join GC Tab -->
+                    <div id="joinGCTab" class="tab-content">
+                        <form id="joinGCForm" onsubmit="submitJoinGC(event)">
+                            <div class="form-group">
+                                <label for="gcname">Full Name</label>
+                                <input type="text" id="gcname" required placeholder="Enter your name">
+                            </div>
+                            <div class="form-group">
+                                <label for="gcemail">Gmail Address</label>
+                                <input type="email" id="gcemail" required placeholder="your.email@gmail.com">
+                            </div>
+                            <button type="submit">Join Group Chat</button>
+                        </form>
+                    </div>
+
+                    <!-- Join Private Tab -->
+                    <div id="joinPrivateTab" class="tab-content">
+                        <form id="joinPrivateForm" onsubmit="submitJoinPrivate(event)">
+                            <div class="form-group">
+                                <label for="pname">Full Name</label>
+                                <input type="text" id="pname" required placeholder="Enter your name">
+                            </div>
+                            <div class="form-group">
+                                <label for="pemail">Gmail Address</label>
+                                <input type="email" id="pemail" required placeholder="your.email@gmail.com">
+                            </div>
+                            <button type="submit">Join Private Chat</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Chat View -->
+            <div id="chat" class="tab-content" style="display: none;">
+                <div class="chat-container">
+                    <div class="chat-header">💬 Group Chat</div>
+                    <div class="chat-messages" id="chatMessages"></div>
+                    <div class="chat-input-area">
+                        <div class="chat-input-group">
+                            <input type="file" id="imageFile" accept="image/*" onchange="previewImage()">
+                            <input type="text" id="messageInput" placeholder="Type a message..." onkeypress="handleKeyPress(event)">
+                            <button class="image-upload-btn" onclick="document.getElementById('imageFile').click()">📸</button>
+                            <button class="send-btn" onclick="sendMessage()">Send</button>
+                        </div>
+                        <div id="imagePreview"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Friends View -->
+            <div id="friends" class="tab-content" style="display: none;">
+                <div class="post-card">
+                    <h2 style="margin-bottom: 16px;">👥 All Friends</h2>
+                    <div id="allFriendsList"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar - Available GCs -->
+        <div class="right-sidebar">
+            <h3>🔥 POPULAR GC</h3>
+            <div id="recommendedGCs"></div>
+            <hr style="margin: 16px 0; border: none; border-top: 1px solid #ccc;">
+            <h3>👥 YOUR GCs</h3>
+            <div id="yourGCs"></div>
+        </div>
+    </div>
+
+    <script>
+        let friendMembers = JSON.parse(localStorage.getItem('friendMembers')) || [];
+        let gcMembers = JSON.parse(localStorage.getItem('gcMembers')) || [];
+        let privateMembers = JSON.parse(localStorage.getItem('privateMembers')) || [];
+        let yourGroups = JSON.parse(localStorage.getItem('yourGroups')) || [];
+        let chatMessages = JSON.parse(localStorage.getItem('chatMessages')) || [];
+        let selectedImageFile = null;
+        let currentUser = localStorage.getItem('currentUser') || 'Guest';
+
+        const availableGCs = [
+            { id: 1, name: 'Stargazer', members: 245, emoji: '⭐' },
+            { id: 2, name: 'Need Permission to Join', members: 189, emoji: '🔐' },
+            { id: 3, name: 'Friend Only', members: 156, emoji: '👥' },
+        ];
+
+        function switchView(view) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById(view).classList.add('active');
+            
+            document.querySelectorAll('.nav-icon').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (view === 'friends') displayAllFriends();
+            if (view === 'chat') loadChatMessages();
+        }
+
+        function switchJoinTab(tab) {
+            document.querySelectorAll('#feed .tab-content').forEach(el => el.classList.remove('active'));
+            document.getElementById('join' + tab.charAt(0).toUpperCase() + tab.slice(1) + 'Tab').classList.add('active');
+            
+            document.querySelectorAll('#feed .tab-btn').forEach(el => el.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        function submitJoin(e) {
+            e.preventDefault();
+            const name = document.getElementById('fname').value;
+            const email = document.getElementById('femail').value;
+            
+            localStorage.setItem('currentUser', name);
+            currentUser = name;
+            
+            const member = { name, email, date: new Date().toLocaleDateString() };
+            friendMembers.push(member);
+            localStorage.setItem('friendMembers', JSON.stringify(friendMembers));
+            
+            alert(`✅ Welcome ${name}! You've joined Friend Only.`);
+            document.getElementById('joinForm').reset();
+        }
+
+        function submitJoinGC(e) {
+            e.preventDefault();
+            const name = document.getElementById('gcname').value;
+            const email = document.getElementById('gcemail').value;
+            
+            if (!name || !email) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            const member = { name, email, date: new Date().toLocaleDateString() };
+            gcMembers.push(member);
+            localStorage.setItem('gcMembers', JSON.stringify(gcMembers));
+            
+            alert(`✅ Welcome ${name}! You've joined Group Chat.`);
+            document.getElementById('joinGCForm').reset();
+        }
+
+        function submitJoinPrivate(e) {
+            e.preventDefault();
+            const name = document.getElementById('pname').value;
+            const email = document.getElementById('pemail').value;
+            
+            if (!name || !email) {
+                alert('Please fill in all fields');
+                return;
+            }
+            
+            const member = { name, email, date: new Date().toLocaleDateString() };
+            privateMembers.push(member);
+            localStorage.setItem('privateMembers', JSON.stringify(privateMembers));
+            
+            alert(`✅ Welcome ${name}! You've joined Private Chat.`);
+            document.getElementById('joinPrivateForm').reset();
+        }
+
+        function previewImage() {
+            const file = document.getElementById('imageFile').files[0];
+            if (file) {
+                selectedImageFile = file;
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    document.getElementById('imagePreview').innerHTML = `<img src="${e.target.result}" class="preview-image">`;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+
+            if (!message && !selectedImageFile) {
+                alert('Please type a message or upload an image');
+                return;
+            }
+
+            let messageObj = {
+                user: currentUser,
+                text: message,
+                image: null,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            };
+
+            if (selectedImageFile) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    messageObj.image = e.target.result;
+                    chatMessages.push(messageObj);
+                    localStorage.setItem('chatMessages', JSON.stringify(chatMessages));
+                    loadChatMessages();
+                    input.value = '';
+                    selectedImageFile = null;
+                    document.getElementById('imagePreview').innerHTML = '';
+                };
+                reader.readAsDataURL(selectedImageFile);
+            } else {
+                chatMessages.push(messageObj);
+                localStorage.setItem('chatMessages', JSON.stringify(chatMessages));
+                loadChatMessages();
+                input.value = '';
+            }
+        }
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                sendMessage();
+            }
+        }
+
+        function loadChatMessages() {
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = '';
+            chatMessages.forEach(msg => {
+                const messageDiv = document.createElement('div');
+                messageDiv.className = `message ${msg.user === currentUser ? 'own' : ''}`;
+                
+                let content = `<div class="message-bubble">
+                    <strong>${msg.user}</strong><br>
+                    ${msg.text}`;
+                if (msg.image) {
+                    content += `<br><img src="${msg.image}" class="message-image">`;
+                }
+                content += `<div class="message-time">${msg.time}</div></div>`;
+                
+                messageDiv.innerHTML = content;
+                container.appendChild(messageDiv);
+            });
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function displayAllFriends() {
+            const html = friendMembers.map(member => `
+                <div class="member-card">
+                    <div class="avatar">${member.name.charAt(0).toUpperCase()}</div>
+                    <div class="member-details">
+                        <div class="member-name">${member.name}</div>
+                        <div class="member-email">📧 ${member.email}</div>
+                    </div>
+                    <button class="add-friend-btn" onclick="addFriend('${member.name}', '${member.email}')">Add</button>
+                </div>
+            `).join('');
+            document.getElementById('allFriendsList').innerHTML = html || '<p style="color: #65676b; text-align: center;">No friends yet</p>';
+        }
+
+        function displayRecommendedGCs() {
+            const html = availableGCs.map(gc => `
+                <div class="gc-item">
+                    <div class="gc-avatar">${gc.emoji}</div>
+                    <div class="gc-info">
+                        <div class="gc-name">${gc.name}</div>
+                        <div class="gc-members">${gc.members} members</div>
+                    </div>
+                    <button class="join-gc-btn" onclick="joinGC(${gc.id}, '${gc.name}')">Join</button>
+                </div>
+            `).join('');
+            document.getElementById('recommendedGCs').innerHTML = html;
+        }
+
+        function joinGC(id, name) {
+            if (!yourGroups.find(g => g.id === id)) {
+                yourGroups.push({ id, name });
+                localStorage.setItem('yourGroups', JSON.stringify(yourGroups));
+                alert(`✅ You've joined "${name}"!`);
+                displayYourGCs();
+                displayRecommendedGCs();
+            } else {
+                alert(`You're already in "${name}"`);
+            }
+        }
+
+        function displayYourGCs() {
+            const html = yourGroups.map(gc => {
+                const gcs = availableGCs.find(g => g.id === gc.id);
+                return `
+                    <div class="gc-item">
+                        <div class="gc-avatar">${gcs.emoji}</div>
+                        <div class="gc-info">
+                            <div class="gc-name">${gcs.name}</div>
+                            <div class="gc-members">${gcs.members} members</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            document.getElementById('yourGCs').innerHTML = html || '<p style="font-size: 12px; color: #65676b;">No groups yet</p>';
+        }
+
+        function addFriend(name, email) {
+            alert(`✅ ${name} added to your friends!`);
+        }
+
+        window.addEventListener('load', function() {
+            displayRecommendedGCs();
+            displayYourGCs();
+            loadChatMessages();
+        });
+    </script>
+</body>
+</html>
